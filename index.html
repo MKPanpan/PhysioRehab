@@ -9,6 +9,7 @@
     <!-- Dépendances externes : Tailwind CSS (utilitaires UI) et Lucide (icônes SVG) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <!-- Styles personnalisés : typographie, surfaces translucides, lueurs d'état et animations -->
     <style>
@@ -171,7 +172,10 @@
                 </div>
             </div>
 
-            <div class="pt-6 flex justify-center">
+            <div class="pt-6 flex flex-wrap justify-center gap-4">
+                <button type="button" class="px-7 py-5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-extrabold text-xl flex items-center gap-3 transition" onclick="openPatientShareModal()">
+                    <i data-lucide="qr-code" class="w-7 h-7"></i> QR Code & Fiche Domicile
+                </button>
                 <button type="button" class="px-10 py-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-2xl shadow-xl shadow-emerald-500/25 flex items-center gap-3 transition-all hover:scale-105" onclick="startSession()">
                     <i data-lucide="play" class="w-8 h-8 fill-slate-950"></i> DÉMARRER LA SÉANCE
                 </button>
@@ -424,6 +428,47 @@
             <div class="flex justify-end gap-3 border-t border-slate-800 pt-4">
                 <button type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 font-bold text-sm text-slate-300 hover:bg-slate-700" onclick="closeExerciseModal()">Annuler</button>
                 <button type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 font-bold text-sm text-slate-950 hover:bg-emerald-400" onclick="saveExercise()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE QR CODE PATIENT -->
+    <div id="modal-patient-share" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-700/80 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl text-center">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-cyan-400"></i> Programme à domicile
+                </h3>
+                <button type="button" class="text-slate-400 hover:text-white" onclick="closePatientShareModal()">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-400">
+                Le patient scanne ce QR Code avec son smartphone pour ouvrir uniquement cette séance (avec vos ajustements) et imprimer sa fiche.
+            </p>
+
+            <div class="bg-white p-4 rounded-2xl inline-block mx-auto">
+                <div id="qrcode-canvas"></div>
+            </div>
+
+            <div class="text-left space-y-1.5">
+                <label class="block text-[11px] font-bold uppercase text-slate-400">Lien direct patient</label>
+                <div class="flex gap-2">
+                    <input id="patient-share-url" type="text" readonly class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 font-mono">
+                    <button type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white shrink-0" onclick="copyPatientShareUrl()">
+                        Copier
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <a id="patient-open-link" href="#" target="_blank" rel="noopener" class="flex-1 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm transition">
+                    Ouvrir la vue patient
+                </a>
+                <button type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm" onclick="closePatientShareModal()">
+                    Fermer
+                </button>
             </div>
         </div>
     </div>
@@ -1571,6 +1616,74 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+        }
+
+        // -------------------------------------------------------------------
+        // 4.8 PARTAGE DOMICILE PATIENT (URL ?p=... & QR CODE)
+        // -------------------------------------------------------------------
+        function buildPatientSessionUrl() {
+            const compactPayload = {
+                t: currentSession.program?.title || 'Programme personnalisé',
+                g: currentSession.program?.region || 'general',
+                d: currentSession.program?.description || '',
+                ex: (currentSession.exercises || []).map(ex => ({
+                    id: ex.id,
+                    m: ex.type === 'time' ? 't' : 'r',
+                    s: Math.max(1, parseInt(ex.sets, 10) || 1),
+                    v: Math.max(1, parseInt(ex.type === 'time' ? ex.duration : ex.reps, 10) || 12),
+                    r: Math.max(0, parseInt(ex.rest, 10) || 0)
+                }))
+            };
+
+            const jsonStr = JSON.stringify(compactPayload);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binStr = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binStr += String.fromCharCode(bytes[i]);
+            }
+            const base64url = btoa(binStr)
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+
+            const baseUrl = new URL('./PhysioRehabPatient.html', window.location.href);
+            baseUrl.searchParams.set('p', base64url);
+            return baseUrl.toString();
+        }
+
+        function openPatientShareModal() {
+            if (!currentSession.exercises || currentSession.exercises.length === 0) {
+                alert("Ajoutez au moins un exercice à la séance avant de générer le QR Code.");
+                return;
+            }
+
+            const url = buildPatientSessionUrl();
+            const modal = document.getElementById('modal-patient-share');
+            const qrContainer = document.getElementById('qrcode-canvas');
+            qrContainer.innerHTML = '';
+
+            new QRCode(qrContainer, {
+                text: url,
+                width: 196,
+                height: 196,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            document.getElementById('patient-share-url').value = url;
+            document.getElementById('patient-open-link').href = url;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePatientShareModal() {
+            document.getElementById('modal-patient-share').classList.add('hidden');
+        }
+
+        function copyPatientShareUrl() {
+            const input = document.getElementById('patient-share-url');
+            if (!input) return;
+            navigator.clipboard?.writeText(input.value).catch(() => {});
+            input.select();
         }
 
         window.onload = () => {

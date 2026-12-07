@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr" class="bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Mon programme d'exercices — PhysioRehab</title>
+
+    <!-- Dépendances externes : Tailwind CSS et icônes Lucide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Mise en page dédiée à l'impression papier / PDF : fond clair, contraste élevé, images .jpg */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 12pt;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .print-card {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .print-muted {
+                color: #475569 !important;
+            }
+
+            .print-badge {
+                background: #f1f5f9 !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100">
+
+    <!-- EN-TÊTE PATIENT (SANS NAVIGATION VERS D'AUTRES PROGRAMMES OU L'ÉDITION) -->
+    <header class="glass-panel no-print sticky top-0 z-40 border-b border-slate-800/80 px-4 py-3.5">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-gradient-to-tr from-emerald-500 to-cyan-400 p-2 rounded-xl shrink-0">
+                    <i data-lucide="heart-pulse" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Programme à domicile</div>
+                    <h1 id="header-program-title" class="text-base font-extrabold text-white truncate">Chargement...</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 transition" onclick="printProgramSheet()">
+                    <i data-lucide="printer" class="w-4 h-4 text-cyan-400"></i> Imprimer
+                </button>
+                <button id="btn-switch-view" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-bold text-xs items-center gap-1.5 transition" onclick="showPatientView('list')">
+                    <i data-lucide="list" class="w-4 h-4"></i> Liste
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- EN-TÊTE SPÉCIAL IMPRESSION -->
+    <div class="print-only px-6 pt-6 pb-4 border-b border-slate-300">
+        <div class="text-xs font-bold uppercase tracking-wider print-muted">PhysioRehab — Fiche d'exercices à domicile</div>
+        <h1 id="print-program-title" class="text-2xl font-extrabold mt-1">Programme</h1>
+        <p id="print-program-meta" class="text-sm print-muted mt-1"></p>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-xl w-full mx-auto p-4 pb-10">
+
+        <!-- MESSAGE D'ERREUR SI LIEN INVALIDE OU VIDE -->
+        <section id="patient-error" class="hidden no-print glass-panel p-6 rounded-3xl border border-red-500/30 text-center space-y-4 mt-6">
+            <div class="inline-flex p-3.5 rounded-full bg-red-500/10 text-red-400">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Lien de programme introuvable</h2>
+            <p class="text-sm text-slate-400">Le lien scanné est incomplet ou invalide. Demandez un nouveau QR Code lors de votre prochaine séance.</p>
+        </section>
+
+        <!-- VUE 1 : LISTE DES EXERCICES DU PROGRAMME (MOBILE + IMPRESSION) -->
+        <section id="patient-list-view" class="hidden space-y-5">
+            <!-- Résumé du programme -->
+            <div class="glass-panel print-card p-5 rounded-3xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span id="patient-region-badge" class="print-badge px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs uppercase tracking-wider">---</span>
+                    <span id="patient-duration-badge" class="print-badge px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs">---</span>
+                </div>
+                <h2 id="patient-program-title" class="text-2xl font-black text-white">---</h2>
+                <p id="patient-program-desc" class="text-sm text-slate-400 print-muted"></p>
+
+                <button id="btn-start-patient-session" type="button" class="no-print w-full mt-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition" onclick="startPatientWorkout(0)">
+                    <i data-lucide="play" class="w-6 h-6 fill-slate-950"></i> Démarrer la séance guidée
+                </button>
+            </div>
+
+            <!-- Cartes d'exercices (affichage vertical mobile ; images .jpg à l'impression) -->
+            <div id="patient-exercises-container" class="space-y-4"></div>
+        </section>
+
+        <!-- VUE 2 : LECTEUR DE SÉANCE GUIDÉE (MOBILE) -->
+        <section id="patient-workout-view" class="hidden no-print space-y-5">
+            <div class="glass-panel p-4 rounded-2xl border border-slate-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div id="p-workout-counter" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Exercice 1 / 1</div>
+                    <h2 id="p-workout-title" class="text-xl font-black text-white truncate">---</h2>
+                </div>
+                <button type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold shrink-0" onclick="stopPatientWorkout()">
+                    Quitter
+                </button>
+            </div>
+
+            <!-- Illustration -->
+            <div class="glass-panel p-3 rounded-3xl border border-slate-800">
+                <div class="relative aspect-square w-full max-w-sm mx-auto rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
+                    <img id="p-exec-image" class="w-full h-full object-contain p-2" src="" alt="Exercice" onerror="this.src=FALLBACK_IMAGE">
+                    <span id="p-exec-badge" class="absolute top-3 left-3 px-3 py-1 rounded-xl bg-slate-950/85 border border-slate-700 text-xs font-bold text-cyan-400">---</span>
+                </div>
+            </div>
+
+            <!-- Minuteur / répétitions -->
+            <div class="glass-panel p-6 rounded-3xl border border-slate-800 text-center space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="p-timer-status" class="px-3.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-extrabold text-xs uppercase tracking-wider">PRÊT</span>
+                    <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1" onclick="skipPatientStep()">
+                        <i data-lucide="fast-forward" class="w-3.5 h-3.5 text-emerald-400"></i> Passer
+                    </button>
+                </div>
+
+                <div id="p-main-display" class="text-6xl font-black font-mono text-white tracking-tight">00:00</div>
+                <p id="p-sub-text" class="text-sm font-medium text-slate-300">---</p>
+
+                <div class="text-sm font-bold text-slate-400">
+                    Série <span id="p-current-set" class="text-emerald-400 font-mono text-base">1</span> / <span id="p-total-sets" class="text-white font-mono text-base">3</span>
+                </div>
+
+                <button id="p-btn-start" type="button" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-lg flex items-center justify-center gap-2 transition" onclick="startPatientSet()">
+                    <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i> Démarrer la série
+                </button>
+
+                <button id="p-btn-done" type="button" class="hidden w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-lg items-center justify-center gap-2 transition" onclick="completePatientSet()">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i> Série terminée
+                </button>
+            </div>
+
+            <!-- Consignes -->
+            <div class="glass-panel p-5 rounded-3xl border border-slate-800 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4"></i> Consignes
+                </h3>
+                <div id="p-exec-instructions" class="text-sm text-slate-200 leading-relaxed space-y-2">---</div>
+            </div>
+        </section>
+
+        <!-- VUE 3 : FIN DE SÉANCE -->
+        <section id="patient-done-view" class="hidden no-print glass-panel p-8 rounded-3xl border border-emerald-500/30 text-center space-y-5 mt-4">
+            <div class="inline-flex p-4 rounded-full bg-emerald-500/10 text-emerald-400">
+                <i data-lucide="trophy" class="w-12 h-12"></i>
+            </div>
+            <h2 class="text-2xl font-black text-white">Bravo, séance terminée !</h2>
+            <p class="text-sm text-slate-300">Vous avez terminé tous les exercices prévus pour cette séance.</p>
+            <button type="button" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base transition" onclick="showPatientView('list')">
+                Revoir la liste des exercices
+            </button>
+        </section>
+
+    </main>
+
+    <script src="data.js"></script>
+    <script>
+        const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%230f172a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='16'%3EImage indisponible%3C/text%3E%3C/svg%3E";
+        const SECONDS_PER_REP = 3;
+
+        let patientProgram = {
+            title: 'Programme personnalisé',
+            region: 'general',
+            description: '',
+            exercises: []
+        };
+
+        let pSession = {
+            exIndex: 0,
+            setNum: 1,
+            state: 'IDLE', // 'IDLE' | 'WORKING' | 'RESTING'
+            timeLeft: 0,
+            timer: null
+        };
+
+        // Décode la chaîne compacte passée dans ?p=...
+        // Format par exercice : <id>~<type:r|t>~<sets>~<val>~<rest>, séparés par '|'
+        function decodeProgramFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const rawParam = params.get('p');
+            if (!rawParam) return null;
+
+            try {
+                // Restauration base64url -> base64 standard -> UTF-8
+                let b64 = rawParam.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binStr = atob(b64);
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) {
+                    bytes[i] = binStr.charCodeAt(i);
+                }
+                const decodedText = new TextDecoder().decode(bytes);
+                const payload = JSON.parse(decodedText);
+
+                if (!payload || !Array.isArray(payload.ex) || payload.ex.length === 0) {
+                    return null;
+                }
+
+                const resolvedExercises = payload.ex
+                    .map(entry => {
+                        const base = (typeof DEFAULT_EXERCISES !== 'undefined' ? DEFAULT_EXERCISES : [])
+                            .find(e => e.id === entry.id);
+                        if (!base) return null;
+
+                        const type = entry.m === 't' ? 'time' : 'reps';
+                        const sets = Math.max(1, parseInt(entry.s, 10) || 1);
+                        const val = Math.max(1, parseInt(entry.v, 10) || (type === 'time' ? 30 : 12));
+                        const rest = Math.max(0, parseInt(entry.r, 10) || 0);
+
+                        return {
+                            ...base,
+                            type,
+                            sets,
+                            reps: type === 'reps' ? val : 12,
+                            duration: type === 'time' ? val : 30,
+                            rest
+                        };
+                    })
+                    .filter(Boolean);
+
+                if (resolvedExercises.length === 0) return null;
+
+                return {
+                    title: payload.t || 'Programme à domicile',
+                    region: payload.g || 'general',
+                    description: payload.d || '',
+                    exercises: resolvedExercises
+                };
+            } catch (err) {
+                console.error('Erreur de décodage du programme:', err);
+                return null;
+            }
+        }
+
+        function getRegionLabel(regionId) {
+            if (typeof ANATOMICAL_REGIONS === 'undefined') return regionId;
+            const found = ANATOMICAL_REGIONS.find(r => r.id === regionId);
+            return found ? found.label : regionId;
+        }
+
+        // Remplace uniquement l'extension .gif par .jpg en conservant exactement le nom de base
+        function gifToJpgPath(mediaPath) {
+            if (!mediaPath) return FALLBACK_IMAGE;
+            return mediaPath.replace(/\.gif(\?.*)?$/i, '.jpg$1');
+        }
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function estimateDurationMinutes(exList) {
+            const totalSec = exList.reduce((acc, ex) => {
+                const sets = Math.max(1, parseInt(ex.sets, 10) || 1);
+                const rest = Math.max(0, parseInt(ex.rest, 10) || 0);
+                const work = ex.type === 'time'
+                    ? (parseInt(ex.duration, 10) || 0)
+                    : (parseInt(ex.reps, 10) || 0) * SECONDS_PER_REP;
+                return acc + (sets * work) + Math.max(0, sets - 1) * rest;
+            }, 0);
+            return Math.max(1, Math.round(totalSec / 60));
+        }
+
+        // Signaux sonores légers
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playBeep(freq = 880, duration = 0.16, volume = 0.25) {
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (_) {}
+        }
+
+        function renderPatientProgram() {
+            document.getElementById('header-program-title').innerText = patientProgram.title;
+            document.getElementById('patient-program-title').innerText = patientProgram.title;
+            document.getElementById('print-program-title').innerText = patientProgram.title;
+
+            const estMin = estimateDurationMinutes(patientProgram.exercises);
+            const regionLabel = getRegionLabel(patientProgram.region);
+
+            document.getElementById('patient-region-badge').innerText = regionLabel;
+            document.getElementById('patient-duration-badge').innerText = `~${estMin} min • ${patientProgram.exercises.length} ex.`;
+            document.getElementById('print-program-meta').innerText = `${regionLabel} — Durée estimée : ~${estMin} min — ${patientProgram.exercises.length} exercice(s)`;
+
+            const descEl = document.getElementById('patient-program-desc');
+            if (patientProgram.description) {
+                descEl.innerText = patientProgram.description;
+                descEl.classList.remove('hidden');
+            } else {
+                descEl.classList.add('hidden');
+            }
+
+            const container = document.getElementById('patient-exercises-container');
+            container.innerHTML = '';
+
+            patientProgram.exercises.forEach((ex, idx) => {
+                const modaliteText = ex.type === 'time'
+                    ? `${ex.sets} série(s) × ${ex.duration} s`
+                    : `${ex.sets} série(s) × ${ex.reps} répétition(s)`;
+
+                const card = document.createElement('article');
+                card.className = "glass-panel print-card p-4 rounded-3xl border border-slate-800 space-y-3";
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-extrabold text-emerald-400 print-muted uppercase">Exercice ${idx + 1}</span>
+                            <h3 class="text-lg font-black text-white">${ex.title}</h3>
+                        </div>
+                        <span class="print-badge px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-cyan-300 shrink-0">
+                            ${modaliteText}
+                        </span>
+                    </div>
+
+                    <div class="w-full max-w-[260px] mx-auto aspect-square rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-800">
+                        <img class="patient-media-img w-full h-full object-contain p-2"
+                             src="${ex.media}"
+                             data-gif-src="${ex.media}"
+                             data-jpg-src="${gifToJpgPath(ex.media)}"
+                             alt="${ex.title}"
+                             onerror="this.src=FALLBACK_IMAGE">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 text-xs font-bold">
+                        <span class="print-badge px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">Repos : ${ex.rest || 0} s</span>
+                    </div>
+
+                    <div class="text-sm text-slate-300 print-muted leading-relaxed border-t border-slate-800/80 pt-2.5">
+                        ${(ex.instructions || 'Effectuez le mouvement lentement et sans douleur.').replace(/\n/g, '<br>')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Bascule les images en .jpg juste avant l'impression puis restaure les .gif après
+        function printProgramSheet() {
+            const imgs = document.querySelectorAll('.patient-media-img');
+            imgs.forEach(img => {
+                const jpgSrc = img.getAttribute('data-jpg-src');
+                if (jpgSrc) {
+                    img.onerror = () => {
+                        img.onerror = null;
+                        img.src = img.getAttribute('data-gif-src') || FALLBACK_IMAGE;
+                    };
+                    img.src = jpgSrc;
+                }
+            });
+
+            const restoreGif = () => {
+                imgs.forEach(img => {
+                    const gifSrc = img.getAttribute('data-gif-src');
+                    if (gifSrc) {
+                        img.onerror = () => { img.src = FALLBACK_IMAGE; };
+                        img.src = gifSrc;
+                    }
+                });
+                window.removeEventListener('afterprint', restoreGif);
+            };
+
+            window.addEventListener('afterprint', restoreGif);
+            window.print();
+            setTimeout(restoreGif, 1500);
+        }
+
+        function showPatientView(viewName) {
+            ['list', 'workout', 'done'].forEach(v => {
+                document.getElementById(`patient-${v}-view`).classList.add('hidden');
+            });
+            document.getElementById(`patient-${viewName}-view`).classList.remove('hidden');
+
+            const switchBtn = document.getElementById('btn-switch-view');
+            if (viewName === 'workout') {
+                switchBtn.classList.remove('hidden');
+                switchBtn.classList.add('flex');
+            } else {
+                switchBtn.classList.add('hidden');
+                switchBtn.classList.remove('flex');
+            }
+            lucide.createIcons();
+        }
+
+        function startPatientWorkout(startIndex = 0) {
+            clearInterval(pSession.timer);
+            pSession.exIndex = startIndex;
+            pSession.setNum = 1;
+            pSession.state = 'IDLE';
+            showPatientView('workout');
+            loadPatientExercise();
+        }
+
+        function stopPatientWorkout() {
+            clearInterval(pSession.timer);
+            showPatientView('list');
+        }
+
+        function loadPatientExercise() {
+            clearInterval(pSession.timer);
+            const ex = patientProgram.exercises[pSession.exIndex];
+            document.getElementById('p-workout-counter').innerText = `Exercice ${pSession.exIndex + 1} / ${patientProgram.exercises.length}`;
+            document.getElementById('p-workout-title').innerText = ex.title;
+            document.getElementById('p-exec-image').src = ex.media;
+            document.getElementById('p-exec-badge').innerText = ex.type === 'time' ? `${ex.duration} s` : `${ex.reps} reps`;
+            document.getElementById('p-exec-instructions').innerHTML = (ex.instructions || 'Effectuez le mouvement calmement.')
+                .split('\n')
+                .map(l => l.trim())
+                .filter(Boolean)
+                .map(l => `<p>• ${l.replace(/^-/, '').trim()}</p>`)
+                .join('');
+
+            pSession.state = 'IDLE';
+            updatePatientWorkoutUI();
+        }
+
+        function updatePatientWorkoutUI() {
+            const ex = patientProgram.exercises[pSession.exIndex];
+            const statusEl = document.getElementById('p-timer-status');
+            const mainEl = document.getElementById('p-main-display');
+            const subEl = document.getElementById('p-sub-text');
+            const btnStart = document.getElementById('p-btn-start');
+            const btnDone = document.getElementById('p-btn-done');
+
+            document.getElementById('p-current-set').innerText = pSession.setNum;
+            document.getElementById('p-total-sets').innerText = ex.sets;
+
+            if (pSession.state === 'IDLE') {
+                statusEl.innerText = `PRÊT — SÉRIE ${pSession.setNum}`;
+                statusEl.className = "px-3.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-extrabold text-xs uppercase tracking-wider";
+                mainEl.innerText = ex.type === 'time' ? formatTime(ex.duration) : `${ex.reps} REPS`;
+                subEl.innerText = ex.type === 'time'
+                    ? `Maintenez la position pendant ${ex.duration} secondes`
+                    : `Réalisez ${ex.reps} répétitions contrôlées`;
+                btnStart.classList.remove('hidden');
+                btnStart.classList.add('flex');
+                btnDone.classList.add('hidden');
+                btnDone.classList.remove('flex');
+            } else if (pSession.state === 'WORKING') {
+                statusEl.innerText = `EN COURS — SÉRIE ${pSession.setNum}`;
+                statusEl.className = "px-3.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 font-extrabold text-xs uppercase tracking-wider";
+                if (ex.type === 'time') {
+                    mainEl.innerText = formatTime(pSession.timeLeft);
+                    subEl.innerText = "Gardez la posture...";
+                    btnStart.classList.add('hidden');
+                    btnDone.classList.add('hidden');
+                } else {
+                    mainEl.innerText = `${ex.reps} REPS`;
+                    subEl.innerText = "Validez une fois la série terminée";
+                    btnStart.classList.add('hidden');
+                    btnDone.classList.remove('hidden');
+                    btnDone.classList.add('flex');
+                }
+            } else if (pSession.state === 'RESTING') {
+                statusEl.innerText = "TEMPS DE REPOS";
+                statusEl.className = "px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-extrabold text-xs uppercase tracking-wider";
+                mainEl.innerText = formatTime(pSession.timeLeft);
+                subEl.innerText = `Repos avant la série ${pSession.setNum + 1}`;
+                btnStart.classList.add('hidden');
+                btnDone.classList.add('hidden');
+            }
+        }
+
+        function startPatientSet() {
+            clearInterval(pSession.timer);
+            const ex = patientProgram.exercises[pSession.exIndex];
+            pSession.state = 'WORKING';
+            playBeep(880, 0.16, 0.25);
+
+            if (ex.type === 'time') {
+                pSession.timeLeft = ex.duration;
+                updatePatientWorkoutUI();
+                pSession.timer = setInterval(() => {
+                    pSession.timeLeft--;
+                    if (pSession.timeLeft <= 3 && pSession.timeLeft > 0) {
+                        playBeep(880, 0.12, 0.22);
+                    }
+                    if (pSession.timeLeft <= 0) {
+                        clearInterval(pSession.timer);
+                        completePatientSet();
+                    } else {
+                        updatePatientWorkoutUI();
+                    }
+                }, 1000);
+            } else {
+                updatePatientWorkoutUI();
+            }
+        }
+
+        function completePatientSet() {
+            clearInterval(pSession.timer);
+            playBeep(1174.66, 0.2, 0.25);
+            const ex = patientProgram.exercises[pSession.exIndex];
+
+            if (pSession.setNum >= ex.sets || ex.rest <= 0) {
+                pSession.setNum++;
+                advancePatientSession();
+                return;
+            }
+
+            pSession.state = 'RESTING';
+            pSession.timeLeft = ex.rest;
+            updatePatientWorkoutUI();
+            pSession.timer = setInterval(() => {
+                pSession.timeLeft--;
+                if (pSession.timeLeft <= 3 && pSession.timeLeft > 0) {
+                    playBeep(880, 0.12, 0.22);
+                }
+                if (pSession.timeLeft <= 0) {
+                    clearInterval(pSession.timer);
+                    pSession.setNum++;
+                    advancePatientSession();
+                } else {
+                    updatePatientWorkoutUI();
+                }
+            }, 1000);
+        }
+
+        function advancePatientSession() {
+            const ex = patientProgram.exercises[pSession.exIndex];
+            if (pSession.setNum <= ex.sets) {
+                startPatientSet();
+            } else {
+                pSession.exIndex++;
+                pSession.setNum = 1;
+                if (pSession.exIndex < patientProgram.exercises.length) {
+                    loadPatientExercise();
+                } else {
+                    showPatientView('done');
+                }
+            }
+        }
+
+        function skipPatientStep() {
+            clearInterval(pSession.timer);
+            if (pSession.state === 'WORKING') {
+                completePatientSet();
+            } else if (pSession.state === 'RESTING') {
+                pSession.setNum++;
+                advancePatientSession();
+            } else {
+                startPatientSet();
+            }
+        }
+
+        window.onload = () => {
+            const decoded = decodeProgramFromQuery();
+            if (!decoded) {
+                document.getElementById('header-program-title').innerText = 'Programme';
+                document.getElementById('patient-error').classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+            patientProgram = decoded;
+            renderPatientProgram();
+            showPatientView('list');
+        };
+    </script>
+</body>
+</html>
