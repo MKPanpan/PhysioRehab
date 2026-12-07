@@ -404,8 +404,16 @@ const DEFAULT_EXERCISES = [
         "media": "images/dos_renfo_pec_dorsal_barre_developpe.gif",
         "instructions": "- instructions"
     },
-    {
+	{
         "id": "ex_3111",
+        "title": "Flexion et extension lombaire assis",
+        "region": "lombaire",
+        "category": "mobilisation_etirement",
+        "media": "images/lombaire_mob_flex_ext_assis.gif",
+        "instructions": "- instructions"
+    },
+    {
+        "id": "ex_3112",
         "title": "Flexion lombaire assis",
         "region": "lombaire",
         "category": "mobilisation_etirement",
@@ -413,7 +421,7 @@ const DEFAULT_EXERCISES = [
         "instructions": "- instructions"
     },
     {
-        "id": "ex_3112",
+        "id": "ex_3113",
         "title": "Good Morning avec bâton",
         "region": "lombaire",
         "category": "mobilisation_etirement",
