@@ -27,12 +27,25 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* Mise en page dédiée à l'impression papier / PDF : fond clair, contraste élevé, images .jpg */
+        /* Mise en page dédiée à l'impression papier / PDF : fiche d'exercices 2 colonnes x 3 lignes (6 max par page A4) avec couleurs légères et imprimables */
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 9mm 10mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
             body {
                 background: #ffffff !important;
                 color: #0f172a !important;
-                font-size: 12pt;
+                font-size: 9pt;
+                line-height: 1.3;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .no-print {
@@ -43,23 +56,137 @@
                 display: block !important;
             }
 
+            .print-header-box {
+                background: #f0fdf4 !important;
+                border: 1px solid #a7f3d0 !important;
+                border-left: 4px solid #10b981 !important;
+                border-radius: 8px !important;
+                padding: 3mm 4mm !important;
+                margin-bottom: 3.5mm !important;
+            }
+
+            .print-brand-tag {
+                color: #059669 !important;
+            }
+
+            .print-meta-pill {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                border-radius: 999px !important;
+                padding: 1mm 3mm !important;
+            }
+
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            #patient-list-view {
+                display: block !important;
+            }
+
+            #patient-exercises-container {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6mm !important;
+                margin-top: 2mm !important;
+            }
+
             .print-card {
                 background: #ffffff !important;
                 color: #0f172a !important;
                 border: 1px solid #cbd5e1 !important;
+                border-top: 3px solid #10b981 !important;
+                border-radius: 8px !important;
+                padding: 3.5mm !important;
                 box-shadow: none !important;
                 break-inside: avoid;
                 page-break-inside: avoid;
+                margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: flex-start !important;
+                min-height: 75mm;
+            }
+
+            .print-card-body {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+                gap: 3.5mm !important;
+                margin: 0 !important;
+            }
+
+            .print-media-col {
+                width: 34mm !important;
+                min-width: 34mm !important;
+                max-width: 34mm !important;
+                flex-shrink: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                text-align: center !important;
+            }
+
+            .print-media-box {
+                width: 33mm !important;
+                height: 33mm !important;
+                max-width: 33mm !important;
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                padding: 1.5mm !important;
+                margin: 0 !important;
+            }
+
+            .print-caption {
+                display: block !important;
+                margin-top: 1.8mm !important;
+                font-size: 8.5pt !important;
+                font-weight: 800 !important;
+                color: #065f46 !important;
+                line-height: 1.2 !important;
+            }
+
+            .print-details-col {
+                flex: 1 !important;
+                min-width: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 2mm !important;
+                margin: 0 !important;
+            }
+
+            .print-dosage {
+                background: #ecfdf5 !important;
+                color: #065f46 !important;
+                border: 1px solid #a7f3d0 !important;
+                border-radius: 5px !important;
+                padding: 1.5mm 2.5mm !important;
+                font-size: 8.3pt !important;
+                font-weight: 700 !important;
+                line-height: 1.25 !important;
+                margin: 0 !important;
+            }
+
+            .print-rest-tag {
+                color: #0369a1 !important;
+            }
+
+            .print-instructions {
+                color: #1e293b !important;
+                font-size: 8.5pt !important;
+                line-height: 1.32 !important;
+                border-top: none !important;
+                padding-top: 0 !important;
+                margin: 0 !important;
             }
 
             .print-muted {
                 color: #475569 !important;
-            }
-
-            .print-badge {
-                background: #f1f5f9 !important;
-                color: #0f172a !important;
-                border: 1px solid #cbd5e1 !important;
             }
         }
 
@@ -96,10 +223,15 @@
     </header>
 
     <!-- EN-TÊTE SPÉCIAL IMPRESSION -->
-    <div class="print-only px-6 pt-6 pb-4 border-b border-slate-300">
-        <div class="text-xs font-bold uppercase tracking-wider print-muted">PhysioRehab — Fiche d'exercices à domicile</div>
-        <h1 id="print-program-title" class="text-2xl font-extrabold mt-1">Programme</h1>
-        <p id="print-program-meta" class="text-sm print-muted mt-1"></p>
+    <div class="print-only print-header-box">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <span class="print-brand-tag text-[8pt] font-extrabold uppercase tracking-wider">PhysioRehab • Fiche d'exercices à domicile</span>
+                <h1 id="print-program-title" class="text-[14pt] font-extrabold text-slate-900 leading-tight mt-0.5">Programme</h1>
+            </div>
+            <p id="print-program-meta" class="print-meta-pill text-[8.5pt] font-bold text-right shrink-0"></p>
+        </div>
+        <p id="print-program-desc" class="text-[8.5pt] print-muted mt-1"></p>
     </div>
 
     <!-- CONTENU PRINCIPAL -->
@@ -116,21 +248,21 @@
 
         <!-- VUE 1 : LISTE DES EXERCICES DU PROGRAMME (MOBILE + IMPRESSION) -->
         <section id="patient-list-view" class="hidden space-y-5">
-            <!-- Résumé du programme -->
-            <div class="glass-panel print-card p-5 rounded-3xl border border-slate-800 space-y-3">
+            <!-- Résumé du programme (mobile uniquement, l'en-tête impression remplace ce bloc) -->
+            <div class="no-print glass-panel p-5 rounded-3xl border border-slate-800 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span id="patient-region-badge" class="print-badge px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs uppercase tracking-wider">---</span>
-                    <span id="patient-duration-badge" class="print-badge px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs">---</span>
+                    <span id="patient-region-badge" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs uppercase tracking-wider">---</span>
+                    <span id="patient-duration-badge" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs">---</span>
                 </div>
                 <h2 id="patient-program-title" class="text-2xl font-black text-white">---</h2>
-                <p id="patient-program-desc" class="text-sm text-slate-400 print-muted"></p>
+                <p id="patient-program-desc" class="text-sm text-slate-400"></p>
 
-                <button id="btn-start-patient-session" type="button" class="no-print w-full mt-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition" onclick="startPatientWorkout(0)">
+                <button id="btn-start-patient-session" type="button" class="w-full mt-2 py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition" onclick="startPatientWorkout(0)">
                     <i data-lucide="play" class="w-6 h-6 fill-slate-950"></i> Démarrer la séance guidée
                 </button>
             </div>
 
-            <!-- Cartes d'exercices (affichage vertical mobile ; images .jpg à l'impression) -->
+            <!-- Cartes d'exercices (affichage vertical mobile ; grille 2x3 avec images .jpg à l'impression) -->
             <div id="patient-exercises-container" class="space-y-4"></div>
         </section>
 
@@ -223,14 +355,12 @@
         };
 
         // Décode la chaîne compacte passée dans ?p=...
-        // Format par exercice : <id>~<type:r|t>~<sets>~<val>~<rest>, séparés par '|'
         function decodeProgramFromQuery() {
             const params = new URLSearchParams(window.location.search);
             const rawParam = params.get('p');
             if (!rawParam) return null;
 
             try {
-                // Restauration base64url -> base64 standard -> UTF-8
                 let b64 = rawParam.replace(/-/g, '+').replace(/_/g, '/');
                 while (b64.length % 4) b64 += '=';
                 const binStr = atob(b64);
@@ -345,14 +475,20 @@
 
             document.getElementById('patient-region-badge').innerText = regionLabel;
             document.getElementById('patient-duration-badge').innerText = `~${estMin} min • ${patientProgram.exercises.length} ex.`;
-            document.getElementById('print-program-meta').innerText = `${regionLabel} — Durée estimée : ~${estMin} min — ${patientProgram.exercises.length} exercice(s)`;
+            document.getElementById('print-program-meta').innerText = `${regionLabel} • ~${estMin} min (${patientProgram.exercises.length} ex.)`;
 
             const descEl = document.getElementById('patient-program-desc');
+            const printDescEl = document.getElementById('print-program-desc');
             if (patientProgram.description) {
                 descEl.innerText = patientProgram.description;
                 descEl.classList.remove('hidden');
+                if (printDescEl) {
+                    printDescEl.innerText = patientProgram.description;
+                    printDescEl.classList.remove('hidden');
+                }
             } else {
                 descEl.classList.add('hidden');
+                if (printDescEl) printDescEl.classList.add('hidden');
             }
 
             const container = document.getElementById('patient-exercises-container');
@@ -361,37 +497,48 @@
             patientProgram.exercises.forEach((ex, idx) => {
                 const modaliteText = ex.type === 'time'
                     ? `${ex.sets} série(s) × ${ex.duration} s`
-                    : `${ex.sets} série(s) × ${ex.reps} répétition(s)`;
+                    : `${ex.sets} série(s) × ${ex.reps} rép.`;
+                const reposText = `Repos : ${ex.rest || 0} s`;
 
                 const card = document.createElement('article');
                 card.className = "glass-panel print-card p-4 rounded-3xl border border-slate-800 space-y-3";
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
+                    <!-- En-tête mobile uniquement (masqué à l'impression) -->
+                    <div class="no-print flex items-start justify-between gap-3">
                         <div>
-                            <span class="text-xs font-extrabold text-emerald-400 print-muted uppercase">Exercice ${idx + 1}</span>
+                            <span class="text-xs font-extrabold text-emerald-400 uppercase">Exercice ${idx + 1}</span>
                             <h3 class="text-lg font-black text-white">${ex.title}</h3>
                         </div>
-                        <span class="print-badge px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-cyan-300 shrink-0">
+                        <span class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-cyan-300 shrink-0">
                             ${modaliteText}
                         </span>
                     </div>
 
-                    <div class="w-full max-w-[260px] mx-auto aspect-square rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-800">
-                        <img class="patient-media-img w-full h-full object-contain p-2"
-                             src="${ex.media}"
-                             data-gif-src="${ex.media}"
-                             data-jpg-src="${gifToJpgPath(ex.media)}"
-                             alt="${ex.title}"
-                             onerror="this.src=FALLBACK_IMAGE">
-                    </div>
+                    <!-- Corps : colonne image + légende à gauche / paramètres + instructions à droite en impression -->
+                    <div class="print-card-body space-y-3">
+                        <figure class="print-media-col m-0">
+                            <div class="print-media-box w-full max-w-[260px] mx-auto aspect-square rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-800">
+                                <img class="patient-media-img w-full h-full object-contain p-2"
+                                     src="${ex.media}"
+                                     data-gif-src="${ex.media}"
+                                     data-jpg-src="${gifToJpgPath(ex.media)}"
+                                     alt="${ex.title}"
+                                     onerror="this.src=FALLBACK_IMAGE">
+                            </div>
+                            <figcaption class="print-only print-caption">${ex.title}</figcaption>
+                        </figure>
 
-                    <div class="flex flex-wrap gap-2 text-xs font-bold">
-                        <span class="print-badge px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">Repos : ${ex.rest || 0} s</span>
-                    </div>
+                        <div class="print-details-col space-y-2.5">
+                            <div class="print-dosage flex flex-wrap items-center gap-2 text-xs font-bold">
+                                <span class="print-only">${modaliteText} <span class="print-rest-tag">• ${reposText}</span></span>
+                                <span class="no-print px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">${reposText}</span>
+                            </div>
 
-                    <div class="text-sm text-slate-300 print-muted leading-relaxed border-t border-slate-800/80 pt-2.5">
-                        ${(ex.instructions || 'Effectuez le mouvement lentement et sans douleur.').replace(/\n/g, '<br>')}
+                            <div class="print-instructions text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2.5">
+                                ${(ex.instructions || 'Effectuez le mouvement lentement et sans douleur.').replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
                     </div>
                 `;
                 container.appendChild(card);
