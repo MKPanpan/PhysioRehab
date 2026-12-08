@@ -27,11 +27,11 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        /* Mise en page dédiée à l'impression papier / PDF : fiche d'exercices 2 colonnes x 3 lignes (6 max par page A4) avec couleurs légères et imprimables */
+        /* Mise en page dédiée à l'impression papier / PDF : fiche d'exercices 2 colonnes x 3 lignes (6 max par page A4) avec images agrandies (>= 50% de la carte) */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 9mm 10mm;
+                margin: 1mm;
             }
 
             * {
@@ -42,8 +42,8 @@
             body {
                 background: #ffffff !important;
                 color: #0f172a !important;
-                font-size: 9pt;
-                line-height: 1.3;
+                font-size: 8.5pt;
+                line-height: 1.25;
                 margin: 0 !important;
                 padding: 0 !important;
             }
@@ -61,8 +61,8 @@
                 border: 1px solid #a7f3d0 !important;
                 border-left: 4px solid #10b981 !important;
                 border-radius: 8px !important;
-                padding: 3mm 4mm !important;
-                margin-bottom: 3.5mm !important;
+                padding: 2.5mm 3.5mm !important;
+                margin-bottom: 3mm !important;
             }
 
             .print-brand-tag {
@@ -74,7 +74,7 @@
                 border: 1px solid #cbd5e1 !important;
                 color: #0f172a !important;
                 border-radius: 999px !important;
-                padding: 1mm 3mm !important;
+                padding: 0.8mm 2.8mm !important;
             }
 
             main {
@@ -91,8 +91,8 @@
             #patient-exercises-container {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 6mm !important;
-                margin-top: 2mm !important;
+                gap: 5mm !important;
+                margin-top: 1.5mm !important;
             }
 
             .print-card {
@@ -101,7 +101,7 @@
                 border: 1px solid #cbd5e1 !important;
                 border-top: 3px solid #10b981 !important;
                 border-radius: 8px !important;
-                padding: 3.5mm !important;
+                padding: 3mm !important;
                 box-shadow: none !important;
                 break-inside: avoid;
                 page-break-inside: avoid;
@@ -109,21 +109,22 @@
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: flex-start !important;
-                min-height: 75mm;
+                min-height: 76mm;
             }
 
             .print-card-body {
                 display: flex !important;
                 flex-direction: row !important;
                 align-items: flex-start !important;
-                gap: 3.5mm !important;
+                gap: 3mm !important;
                 margin: 0 !important;
             }
 
+            /* Image >= 54% de la largeur de la carte */
             .print-media-col {
-                width: 34mm !important;
-                min-width: 34mm !important;
-                max-width: 34mm !important;
+                width: 54% !important;
+                min-width: 54% !important;
+                max-width: 54% !important;
                 flex-shrink: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -132,9 +133,10 @@
             }
 
             .print-media-box {
-                width: 33mm !important;
-                height: 33mm !important;
-                max-width: 33mm !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                aspect-ratio: 1 / 1 !important;
+                height: auto !important;
                 background: #f8fafc !important;
                 border: 1px solid #cbd5e1 !important;
                 border-radius: 6px !important;
@@ -144,19 +146,20 @@
 
             .print-caption {
                 display: block !important;
-                margin-top: 1.8mm !important;
+                margin-top: 1.5mm !important;
                 font-size: 8.5pt !important;
                 font-weight: 800 !important;
                 color: #065f46 !important;
-                line-height: 1.2 !important;
+                line-height: 1.18 !important;
             }
 
+            /* Colonne de droite (~46%) : paramètres + instructions condensées */
             .print-details-col {
                 flex: 1 !important;
                 min-width: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
-                gap: 2mm !important;
+                gap: 1.5mm !important;
                 margin: 0 !important;
             }
 
@@ -165,21 +168,23 @@
                 color: #065f46 !important;
                 border: 1px solid #a7f3d0 !important;
                 border-radius: 5px !important;
-                padding: 1.5mm 2.5mm !important;
-                font-size: 8.3pt !important;
+                padding: 1.2mm 2mm !important;
+                font-size: 7.8pt !important;
                 font-weight: 700 !important;
                 line-height: 1.25 !important;
                 margin: 0 !important;
             }
 
             .print-rest-tag {
+                display: block !important;
                 color: #0369a1 !important;
+                margin-top: 0.4mm !important;
             }
 
             .print-instructions {
                 color: #1e293b !important;
-                font-size: 8.5pt !important;
-                line-height: 1.32 !important;
+                font-size: 7.6pt !important;
+                line-height: 1.25 !important;
                 border-top: none !important;
                 padding-top: 0 !important;
                 margin: 0 !important;
@@ -227,11 +232,11 @@
         <div class="flex items-center justify-between gap-4">
             <div>
                 <span class="print-brand-tag text-[8pt] font-extrabold uppercase tracking-wider">PhysioRehab • Fiche d'exercices à domicile</span>
-                <h1 id="print-program-title" class="text-[14pt] font-extrabold text-slate-900 leading-tight mt-0.5">Programme</h1>
+                <h1 id="print-program-title" class="text-[13.5pt] font-extrabold text-slate-900 leading-tight mt-0.5">Programme</h1>
             </div>
-            <p id="print-program-meta" class="print-meta-pill text-[8.5pt] font-bold text-right shrink-0"></p>
+            <p id="print-program-meta" class="print-meta-pill text-[8pt] font-bold text-right shrink-0"></p>
         </div>
-        <p id="print-program-desc" class="text-[8.5pt] print-muted mt-1"></p>
+        <p id="print-program-desc" class="text-[8pt] print-muted mt-1"></p>
     </div>
 
     <!-- CONTENU PRINCIPAL -->
@@ -262,7 +267,7 @@
                 </button>
             </div>
 
-            <!-- Cartes d'exercices (affichage vertical mobile ; grille 2x3 avec images .jpg à l'impression) -->
+            <!-- Cartes d'exercices (affichage vertical mobile ; grille 2x3 avec images .png à l'impression) -->
             <div id="patient-exercises-container" class="space-y-4"></div>
         </section>
 
@@ -417,10 +422,10 @@
             return found ? found.label : regionId;
         }
 
-        // Remplace uniquement l'extension .gif par .jpg en conservant exactement le nom de base
-        function gifToJpgPath(mediaPath) {
+        // Remplace uniquement l'extension .gif par .png en conservant exactement le nom de base
+        function gifToPngPath(mediaPath) {
             if (!mediaPath) return FALLBACK_IMAGE;
-            return mediaPath.replace(/\.gif(\?.*)?$/i, '.jpg$1');
+            return mediaPath.replace(/\.gif(\?.*)?$/i, '.png$1');
         }
 
         function formatTime(sec) {
@@ -515,14 +520,14 @@
                         </span>
                     </div>
 
-                    <!-- Corps : colonne image + légende à gauche / paramètres + instructions à droite en impression -->
+                    <!-- Corps : colonne image + légende à gauche (>= 54%) / paramètres + instructions à droite en impression -->
                     <div class="print-card-body space-y-3">
                         <figure class="print-media-col m-0">
                             <div class="print-media-box w-full max-w-[260px] mx-auto aspect-square rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center border border-slate-800">
                                 <img class="patient-media-img w-full h-full object-contain p-2"
                                      src="${ex.media}"
                                      data-gif-src="${ex.media}"
-                                     data-jpg-src="${gifToJpgPath(ex.media)}"
+                                     data-png-src="${gifToPngPath(ex.media)}"
                                      alt="${ex.title}"
                                      onerror="this.src=FALLBACK_IMAGE">
                             </div>
@@ -531,7 +536,7 @@
 
                         <div class="print-details-col space-y-2.5">
                             <div class="print-dosage flex flex-wrap items-center gap-2 text-xs font-bold">
-                                <span class="print-only">${modaliteText} <span class="print-rest-tag">• ${reposText}</span></span>
+                                <span class="print-only">${modaliteText}<span class="print-rest-tag">${reposText}</span></span>
                                 <span class="no-print px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">${reposText}</span>
                             </div>
 
@@ -547,17 +552,17 @@
             lucide.createIcons();
         }
 
-        // Bascule les images en .jpg juste avant l'impression puis restaure les .gif après
+        // Bascule les images en .png juste avant l'impression puis restaure les .gif après
         function printProgramSheet() {
             const imgs = document.querySelectorAll('.patient-media-img');
             imgs.forEach(img => {
-                const jpgSrc = img.getAttribute('data-jpg-src');
-                if (jpgSrc) {
+                const pngSrc = img.getAttribute('data-png-src');
+                if (pngSrc) {
                     img.onerror = () => {
                         img.onerror = null;
                         img.src = img.getAttribute('data-gif-src') || FALLBACK_IMAGE;
                     };
-                    img.src = jpgSrc;
+                    img.src = pngSrc;
                 }
             });
 
