@@ -269,6 +269,25 @@
 
             <!-- Cartes d'exercices (affichage vertical mobile ; grille 2x3 avec images .png à l'impression) -->
             <div id="patient-exercises-container" class="space-y-4"></div>
+
+            <!-- Phrase d'encouragement aléatoire en fin de programme (masquée à l'impression) -->
+            <div class="no-print glass-panel p-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 shrink-0 mt-0.5">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <p id="patient-list-quote" class="text-xs font-medium text-emerald-100 leading-relaxed">---</p>
+            </div>
+
+            <!-- Astuce favori en fin de programme -->
+            <div class="no-print glass-panel p-4 rounded-2xl border border-cyan-500/25 bg-cyan-500/5 flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-cyan-500/15 text-cyan-400 shrink-0 mt-0.5">
+                    <i data-lucide="bookmark" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-cyan-300 font-bold block mb-0.5">Pensez à ajouter cette page à vos favoris</strong>
+                    Enregistrez ce lien dans les favoris (signets) de votre navigateur ou sur votre écran d'accueil afin de retrouver et refaire facilement votre programme à tout moment.
+                </div>
+            </div>
         </section>
 
         <!-- VUE 2 : LECTEUR DE SÉANCE GUIDÉE (MOBILE) -->
@@ -332,6 +351,14 @@
             </div>
             <h2 class="text-2xl font-black text-white">Bravo, séance terminée !</h2>
             <p class="text-sm text-slate-300">Vous avez terminé tous les exercices prévus pour cette séance.</p>
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-100 flex items-start gap-2.5 text-left">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span id="patient-done-quote" class="leading-relaxed">---</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-200 flex items-center justify-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                <span>Ajoutez cette page à vos favoris pour retrouver et refaire ce programme facilement.</span>
+            </div>
             <button type="button" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base transition" onclick="showPatientView('list')">
                 Revoir la liste des exercices
             </button>
@@ -343,6 +370,37 @@
     <script>
         const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%230f172a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='16'%3EImage indisponible%3C/text%3E%3C/svg%3E";
         const SECONDS_PER_REP = 3;
+
+        const MOTIVATIONAL_QUOTES = [
+            "Chaque répétition faite avec soin est un pas concret vers votre autonomie et votre confort.",
+            "La régularité compte bien plus que la performance : quelques minutes chaque jour font la différence.",
+            "Vous n'avez pas besoin d'être parfait aujourd'hui, seulement présent et à l'écoute de votre corps.",
+            "Même les petites séances entretiennent le mouvement et préparent les progrès de demain.",
+            "Respecter votre rythme, c'est déjà faire preuve d'engagement dans votre rééducation.",
+            "Chaque série terminée renforce la confiance que vous pouvez accorder à votre corps.",
+            "La rééducation se construit brique après brique : continuez sur cette lancée.",
+            "Prendre ce temps pour vos exercices, c'est investir directement dans votre qualité de vie.",
+            "En rééducation, la répétition régulière du mouvement aide le système nerveux et les tissus à s'adapter progressivement.",
+            "L'activité physique adaptée et l'exercice régulier sont reconnus pour soutenir la mobilité, la force et la prévention des récidives.",
+            "Fractionner ses exercices en courtes routines quotidiennes facilite souvent l'adhésion sur la durée.",
+            "Bouger régulièrement sans déclencher de douleur vive permet de maintenir la souplesse articulaire et la confiance dans le geste.",
+            "La constance sur plusieurs semaines est l'un des leviers les plus déterminants d'une rééducation réussie.",
+            "Associer ses exercices à un repère du quotidien (le matin, après le travail ou avant le dîner) aide à ancrer l'habitude.",
+            "Le renforcement progressif et contrôlé soutient durablement les articulations au quotidien.",
+            "Même après une journée chargée, une version courte de votre programme garde le fil de la progression.",
+            "« La régularité est la clé de la transformation. »",
+            "« Ce n'est pas la force de l'effort d'un jour qui compte, mais la constance de ceux qui suivent. »",
+            "« Petit à petit, l'oiseau fait son nid. » — Proverbe français",
+            "« Le succès, c'est la somme de petits efforts répétés jour après jour. » — Robert Collier",
+            "« Prendre soin de son corps, c'est s'offrir les moyens d'avancer plus librement. »",
+            "« Chaque voyage commence par un premier pas, et se poursuit par les suivants. »",
+            "« La patience et la persévérance ont un effet magique devant lequel les difficultés s'évanouissent. » — John Quincy Adams",
+            "« Un petit progrès chaque jour finit par produire de grands changements. »"
+        ];
+
+        function getRandomMotivationalQuote() {
+            return MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+        }
 
         let patientProgram = {
             title: 'Programme personnalisé',
@@ -386,9 +444,10 @@
                             .find(e => e.id === entry.id);
                         if (!base) return null;
 
-                        const type = entry.m === 't' ? 'time' : 'reps';
+                        const type = entry.m === 'i' ? 'isometric' : (entry.m === 't' ? 'time' : 'reps');
                         const sets = Math.max(1, parseInt(entry.s, 10) || 1);
-                        const val = Math.max(1, parseInt(entry.v, 10) || (type === 'time' ? 30 : 12));
+                        const val = Math.max(1, parseInt(entry.v, 10) || (type === 'reps' ? 12 : 30));
+                        const sides = type === 'reps' ? 1 : (parseInt(entry.d, 10) === 2 ? 2 : 1);
                         const rest = Math.max(0, parseInt(entry.r, 10) || 0);
 
                         return {
@@ -396,7 +455,8 @@
                             type,
                             sets,
                             reps: type === 'reps' ? val : 12,
-                            duration: type === 'time' ? val : 30,
+                            duration: type === 'reps' ? 30 : val,
+                            sides,
                             rest
                         };
                     })
@@ -435,14 +495,27 @@
             return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
         }
 
+        function getPatientEffectiveTotalSets(ex) {
+            const sets = Math.max(1, parseInt(ex.sets, 10) || 1);
+            const sides = ex.type === 'reps' ? 1 : (parseInt(ex.sides, 10) === 2 ? 2 : 1);
+            return sets * sides;
+        }
+
+        function getPatientSideCycleLabel(ex, stepNum) {
+            if (ex.type === 'reps' || (parseInt(ex.sides, 10) || 1) !== 2) return '';
+            const cycleNum = Math.ceil(stepNum / 2);
+            const sideText = stepNum % 2 === 1 ? 'Côté gauche' : 'Côté droit';
+            return `${sideText} • Tour ${cycleNum}/${ex.sets}`;
+        }
+
         function estimateDurationMinutes(exList) {
             const totalSec = exList.reduce((acc, ex) => {
-                const sets = Math.max(1, parseInt(ex.sets, 10) || 1);
+                const effectiveSets = getPatientEffectiveTotalSets(ex);
                 const rest = Math.max(0, parseInt(ex.rest, 10) || 0);
-                const work = ex.type === 'time'
+                const work = (ex.type === 'time' || ex.type === 'isometric')
                     ? (parseInt(ex.duration, 10) || 0)
                     : (parseInt(ex.reps, 10) || 0) * SECONDS_PER_REP;
-                return acc + (sets * work) + Math.max(0, sets - 1) * rest;
+                return acc + (effectiveSets * work) + Math.max(0, effectiveSets - 1) * rest;
             }, 0);
             return Math.max(1, Math.round(totalSec / 60));
         }
@@ -500,10 +573,18 @@
             container.innerHTML = '';
 
             patientProgram.exercises.forEach((ex, idx) => {
-                const modaliteText = ex.type === 'time'
-                    ? `${ex.sets} série(s) × ${ex.duration} s`
-                    : `${ex.sets} série(s) × ${ex.reps} rép.`;
-                const reposText = `Repos : ${ex.rest || 0} s`;
+                const sides = ex.type === 'reps' ? 1 : (parseInt(ex.sides, 10) === 2 ? 2 : 1);
+                const totalSteps = getPatientEffectiveTotalSets(ex);
+                const sidesText = sides === 2 ? ` • 2 côtés (${totalSteps} passages)` : '';
+                let modaliteText = `${ex.sets} série(s) × ${ex.reps} rép.`;
+                if (ex.type === 'isometric') {
+                    modaliteText = `${ex.sets} série(s) × ${ex.duration} s (isométrie)${sidesText}`;
+                } else if (ex.type === 'time') {
+                    modaliteText = `${ex.sets} série(s) × ${ex.duration} s (temps)${sidesText}`;
+                }
+                const restSec = Math.max(0, parseInt(ex.rest, 10) || 0);
+                const reposText = `Repos : ${restSec} s`;
+                const printReposHtml = restSec > 0 ? `<span class="print-rest-tag">${reposText}</span>` : '';
 
                 const card = document.createElement('article');
                 card.className = "glass-panel print-card p-4 rounded-3xl border border-slate-800 space-y-3";
@@ -536,7 +617,7 @@
 
                         <div class="print-details-col space-y-2.5">
                             <div class="print-dosage flex flex-wrap items-center gap-2 text-xs font-bold">
-                                <span class="print-only">${modaliteText}<span class="print-rest-tag">${reposText}</span></span>
+                                <span class="print-only">${modaliteText}${printReposHtml}</span>
                                 <span class="no-print px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300">${reposText}</span>
                             </div>
 
@@ -548,6 +629,9 @@
                 `;
                 container.appendChild(card);
             });
+
+            const listQuoteEl = document.getElementById('patient-list-quote');
+            if (listQuoteEl) listQuoteEl.innerText = getRandomMotivationalQuote();
 
             lucide.createIcons();
         }
@@ -588,6 +672,11 @@
             });
             document.getElementById(`patient-${viewName}-view`).classList.remove('hidden');
 
+            if (viewName === 'done') {
+                const doneQuoteEl = document.getElementById('patient-done-quote');
+                if (doneQuoteEl) doneQuoteEl.innerText = getRandomMotivationalQuote();
+            }
+
             const switchBtn = document.getElementById('btn-switch-view');
             if (viewName === 'workout') {
                 switchBtn.classList.remove('hidden');
@@ -616,10 +705,18 @@
         function loadPatientExercise() {
             clearInterval(pSession.timer);
             const ex = patientProgram.exercises[pSession.exIndex];
+            const sides = ex.type === 'reps' ? 1 : (parseInt(ex.sides, 10) === 2 ? 2 : 1);
+            const sidesBadge = sides === 2 ? ' • 2 côtés' : '';
             document.getElementById('p-workout-counter').innerText = `Exercice ${pSession.exIndex + 1} / ${patientProgram.exercises.length}`;
             document.getElementById('p-workout-title').innerText = ex.title;
             document.getElementById('p-exec-image').src = ex.media;
-            document.getElementById('p-exec-badge').innerText = ex.type === 'time' ? `${ex.duration} s` : `${ex.reps} reps`;
+            if (ex.type === 'reps') {
+                document.getElementById('p-exec-badge').innerText = `${ex.reps} reps`;
+            } else if (ex.type === 'isometric') {
+                document.getElementById('p-exec-badge').innerText = `Iso ${ex.duration} s${sidesBadge}`;
+            } else {
+                document.getElementById('p-exec-badge').innerText = `Temps ${ex.duration} s${sidesBadge}`;
+            }
             document.getElementById('p-exec-instructions').innerHTML = (ex.instructions || 'Effectuez le mouvement calmement.')
                 .split('\n')
                 .map(l => l.trim())
@@ -639,26 +736,48 @@
             const btnStart = document.getElementById('p-btn-start');
             const btnDone = document.getElementById('p-btn-done');
 
+            const totalSteps = getPatientEffectiveTotalSets(ex);
+            const sideInfo = getPatientSideCycleLabel(ex, pSession.setNum);
+
             document.getElementById('p-current-set').innerText = pSession.setNum;
-            document.getElementById('p-total-sets').innerText = ex.sets;
+            document.getElementById('p-total-sets').innerText = totalSteps;
 
             if (pSession.state === 'IDLE') {
-                statusEl.innerText = `PRÊT — SÉRIE ${pSession.setNum}`;
+                statusEl.innerText = sideInfo
+                    ? `PRÊT — SÉRIE ${pSession.setNum}/${totalSteps} (${sideInfo})`
+                    : `PRÊT — SÉRIE ${pSession.setNum}/${totalSteps}`;
                 statusEl.className = "px-3.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-extrabold text-xs uppercase tracking-wider";
-                mainEl.innerText = ex.type === 'time' ? formatTime(ex.duration) : `${ex.reps} REPS`;
-                subEl.innerText = ex.type === 'time'
-                    ? `Maintenez la position pendant ${ex.duration} secondes`
-                    : `Réalisez ${ex.reps} répétitions contrôlées`;
+                if (ex.type === 'reps') {
+                    mainEl.innerText = `${ex.reps} REPS`;
+                    subEl.innerText = `Réalisez ${ex.reps} répétitions contrôlées`;
+                } else if (ex.type === 'isometric') {
+                    mainEl.innerText = formatTime(ex.duration);
+                    subEl.innerText = sideInfo
+                        ? `${sideInfo} : maintenez la position (${ex.duration} s)`
+                        : `Maintenez la position pendant ${ex.duration} secondes`;
+                } else {
+                    mainEl.innerText = formatTime(ex.duration);
+                    subEl.innerText = sideInfo
+                        ? `${sideInfo} : répétez le mouvement (${ex.duration} s)`
+                        : `Répétez le mouvement pendant ${ex.duration} secondes`;
+                }
                 btnStart.classList.remove('hidden');
                 btnStart.classList.add('flex');
                 btnDone.classList.add('hidden');
                 btnDone.classList.remove('flex');
             } else if (pSession.state === 'WORKING') {
-                statusEl.innerText = `EN COURS — SÉRIE ${pSession.setNum}`;
+                statusEl.innerText = sideInfo
+                    ? `EN COURS — SÉRIE ${pSession.setNum}/${totalSteps} • ${sideInfo}`
+                    : `EN COURS — SÉRIE ${pSession.setNum}/${totalSteps}`;
                 statusEl.className = "px-3.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 font-extrabold text-xs uppercase tracking-wider";
-                if (ex.type === 'time') {
+                if (ex.type === 'isometric') {
                     mainEl.innerText = formatTime(pSession.timeLeft);
-                    subEl.innerText = "Gardez la posture...";
+                    subEl.innerText = sideInfo ? `${sideInfo} — Maintenez la position...` : "Maintenez la position...";
+                    btnStart.classList.add('hidden');
+                    btnDone.classList.add('hidden');
+                } else if (ex.type === 'time') {
+                    mainEl.innerText = formatTime(pSession.timeLeft);
+                    subEl.innerText = sideInfo ? `${sideInfo} — Répétez le mouvement...` : "Répétez le mouvement...";
                     btnStart.classList.add('hidden');
                     btnDone.classList.add('hidden');
                 } else {
@@ -672,7 +791,11 @@
                 statusEl.innerText = "TEMPS DE REPOS";
                 statusEl.className = "px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-extrabold text-xs uppercase tracking-wider";
                 mainEl.innerText = formatTime(pSession.timeLeft);
-                subEl.innerText = `Repos avant la série ${pSession.setNum + 1}`;
+                const nextSet = pSession.setNum + 1;
+                const nextSide = getPatientSideCycleLabel(ex, nextSet);
+                subEl.innerText = nextSide
+                    ? `Repos avant la série ${nextSet}/${totalSteps} (${nextSide})`
+                    : `Repos avant la série ${nextSet}/${totalSteps}`;
                 btnStart.classList.add('hidden');
                 btnDone.classList.add('hidden');
             }
@@ -684,7 +807,7 @@
             pSession.state = 'WORKING';
             playBeep(880, 0.16, 0.25);
 
-            if (ex.type === 'time') {
+            if (ex.type === 'time' || ex.type === 'isometric') {
                 pSession.timeLeft = ex.duration;
                 updatePatientWorkoutUI();
                 pSession.timer = setInterval(() => {
@@ -708,8 +831,9 @@
             clearInterval(pSession.timer);
             playBeep(1174.66, 0.2, 0.25);
             const ex = patientProgram.exercises[pSession.exIndex];
+            const totalSteps = getPatientEffectiveTotalSets(ex);
 
-            if (pSession.setNum >= ex.sets || ex.rest <= 0) {
+            if (pSession.setNum >= totalSteps || ex.rest <= 0) {
                 pSession.setNum++;
                 advancePatientSession();
                 return;
@@ -735,7 +859,8 @@
 
         function advancePatientSession() {
             const ex = patientProgram.exercises[pSession.exIndex];
-            if (pSession.setNum <= ex.sets) {
+            const totalSteps = getPatientEffectiveTotalSets(ex);
+            if (pSession.setNum <= totalSteps) {
                 startPatientSet();
             } else {
                 pSession.exIndex++;

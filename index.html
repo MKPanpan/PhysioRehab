@@ -274,6 +274,13 @@
                 <p class="text-slate-300 text-xl font-medium">Vous avez complété l'ensemble des exercices prescrits avec succès.</p>
             </div>
 
+            <div class="glass-panel p-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 flex items-start gap-3.5 text-left">
+                <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 shrink-0 mt-0.5">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <p id="index-summary-quote" class="text-base font-medium text-emerald-100 leading-relaxed">---</p>
+            </div>
+
             <div class="pt-4">
                 <button type="button" class="w-full py-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-2xl shadow-xl shadow-emerald-500/20 transition hover:scale-105" onclick="showScreen('home')">
                     REVENIR À L'ACCUEIL
@@ -488,12 +495,44 @@
         // Cadence moyenne estimée (en secondes) par répétition dynamique pour le calcul de durée
         const SECONDS_PER_REP = 3;
 
+        const MOTIVATIONAL_QUOTES = [
+            "Chaque répétition faite avec soin est un pas concret vers votre autonomie et votre confort.",
+            "La régularité compte bien plus que la performance : quelques minutes chaque jour font la différence.",
+            "Vous n'avez pas besoin d'être parfait aujourd'hui, seulement présent et à l'écoute de votre corps.",
+            "Même les petites séances entretiennent le mouvement et préparent les progrès de demain.",
+            "Respecter votre rythme, c'est déjà faire preuve d'engagement dans votre rééducation.",
+            "Chaque série terminée renforce la confiance que vous pouvez accorder à votre corps.",
+            "La rééducation se construit brique après brique : continuez sur cette lancée.",
+            "Prendre ce temps pour vos exercices, c'est investir directement dans votre qualité de vie.",
+            "En rééducation, la répétition régulière du mouvement aide le système nerveux et les tissus à s'adapter progressivement.",
+            "L'activité physique adaptée et l'exercice régulier sont reconnus pour soutenir la mobilité, la force et la prévention des récidives.",
+            "Fractionner ses exercices en courtes routines quotidiennes facilite souvent l'adhésion sur la durée.",
+            "Bouger régulièrement sans déclencher de douleur vive permet de maintenir la souplesse articulaire et la confiance dans le geste.",
+            "La constance sur plusieurs semaines est l'un des leviers les plus déterminants d'une rééducation réussie.",
+            "Associer ses exercices à un repère du quotidien (le matin, après le travail ou avant le dîner) aide à ancrer l'habitude.",
+            "Le renforcement progressif et contrôlé soutient durablement les articulations au quotidien.",
+            "Même après une journée chargée, une version courte de votre programme garde le fil de la progression.",
+            "« La régularité est la clé de la transformation. »",
+            "« Ce n'est pas la force de l'effort d'un jour qui compte, mais la constance de ceux qui suivent. »",
+            "« Petit à petit, l'oiseau fait son nid. » — Proverbe français",
+            "« Le succès, c'est la somme de petits efforts répétés jour après jour. » — Robert Collier",
+            "« Prendre soin de son corps, c'est s'offrir les moyens d'avancer plus librement. »",
+            "« Chaque voyage commence par un premier pas, et se poursuit par les suivants. »",
+            "« La patience et la persévérance ont un effet magique devant lequel les difficultés s'évanouissent. » — John Quincy Adams",
+            "« Un petit progrès chaque jour finit par produire de grands changements. »"
+        ];
+
+        function getRandomMotivationalQuote() {
+            return MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+        }
+
         // Paramètres par défaut d'un exercice intégré dans un programme ou ajouté ponctuellement
         const DEFAULT_PROGRAM_EX_PARAMS = {
             type: 'reps',
             sets: 3,
             reps: 12,
             duration: 30,
+            sides: 1,
             rest: 45
         };
 
@@ -521,6 +560,18 @@
             };
         }
 
+        function normalizeExerciseType(rawType) {
+            if (rawType === 'time' || rawType === 'isometric' || rawType === 'reps') {
+                return rawType;
+            }
+            return 'reps';
+        }
+
+        function normalizeSides(rawSides, type) {
+            if (type === 'reps') return 1;
+            return parseInt(rawSides, 10) === 2 ? 2 : 1;
+        }
+
         // Normalise la structure d'un programme et assure la rétrocompatibilité avec d'anciens formats
         function normalizeProgram(rawProg, legacyExercisesMap = {}) {
             let rawItems = [];
@@ -536,13 +587,14 @@
                     if (!exerciseId) return null;
 
                     const legacyEx = legacyExercisesMap[exerciseId] || {};
-                    const type = item.type || legacyEx.type || DEFAULT_PROGRAM_EX_PARAMS.type;
-                    const sets = parseInt(item.sets ?? legacyEx.sets ?? DEFAULT_PROGRAM_EX_PARAMS.sets, 10) || 1;
-                    const reps = parseInt(item.reps ?? legacyEx.reps ?? DEFAULT_PROGRAM_EX_PARAMS.reps, 10) || 12;
-                    const duration = parseInt(item.duration ?? legacyEx.duration ?? DEFAULT_PROGRAM_EX_PARAMS.duration, 10) || 30;
-                    const rest = parseInt(item.rest ?? legacyEx.rest ?? DEFAULT_PROGRAM_EX_PARAMS.rest, 10) || 0;
+                    const type = normalizeExerciseType(item.type || legacyEx.type || DEFAULT_PROGRAM_EX_PARAMS.type);
+                    const sets = Math.max(1, parseInt(item.sets ?? legacyEx.sets ?? DEFAULT_PROGRAM_EX_PARAMS.sets, 10) || 1);
+                    const reps = Math.max(1, parseInt(item.reps ?? legacyEx.reps ?? DEFAULT_PROGRAM_EX_PARAMS.reps, 10) || 12);
+                    const duration = Math.max(1, parseInt(item.duration ?? legacyEx.duration ?? DEFAULT_PROGRAM_EX_PARAMS.duration, 10) || 30);
+                    const sides = normalizeSides(item.sides ?? legacyEx.sides ?? DEFAULT_PROGRAM_EX_PARAMS.sides, type);
+                    const rest = Math.max(0, parseInt(item.rest ?? legacyEx.rest ?? DEFAULT_PROGRAM_EX_PARAMS.rest, 10) || 0);
 
-                    return { exerciseId, type, sets, reps, duration, rest };
+                    return { exerciseId, type, sets, reps, duration, sides, rest };
                 })
                 .filter(Boolean);
 
@@ -620,9 +672,14 @@
         }
 
         function getProgramItemVolumeLabel(item) {
-            const sets = item.sets || 1;
-            if (item.type === 'time') {
-                return `${sets}x${item.duration || 30}s`;
+            const sets = Math.max(1, parseInt(item.sets, 10) || 1);
+            const type = normalizeExerciseType(item.type);
+            if (type === 'time' || type === 'isometric') {
+                const sides = normalizeSides(item.sides, type);
+                const totalPasses = sets * sides;
+                const modeShort = type === 'isometric' ? 'iso' : 'tps';
+                const sidesTag = sides === 2 ? ` • 2 côtés (${totalPasses}×)` : '';
+                return `${sets}x${item.duration || 30}s (${modeShort})${sidesTag}`;
             }
             return `${sets}x${item.reps || 12} reps`;
         }
@@ -634,16 +691,37 @@
                 .map(item => {
                     const baseEx = exercises.find(e => e.id === item.exerciseId);
                     if (!baseEx) return null;
+                    const type = normalizeExerciseType(item.type);
                     return {
                         ...baseEx,
-                        type: item.type || 'reps',
-                        sets: item.sets || 3,
-                        reps: item.reps || 12,
-                        duration: item.duration || 30,
-                        rest: item.rest ?? 45
+                        type,
+                        sets: Math.max(1, parseInt(item.sets, 10) || 3),
+                        reps: Math.max(1, parseInt(item.reps, 10) || 12),
+                        duration: Math.max(1, parseInt(item.duration, 10) || 30),
+                        sides: normalizeSides(item.sides, type),
+                        rest: Math.max(0, parseInt(item.rest ?? 45, 10) || 0)
                     };
                 })
                 .filter(Boolean);
+        }
+
+        function getEffectiveTotalSets(ex) {
+            const sets = Math.max(1, parseInt(ex.sets, 10) || 1);
+            const sides = normalizeSides(ex.sides, ex.type);
+            return sets * sides;
+        }
+
+        function getSideLabelForStep(ex, stepNum) {
+            if (ex.type === 'reps' || normalizeSides(ex.sides, ex.type) !== 2) return '';
+            const isLeft = stepNum % 2 === 1;
+            return isLeft ? 'Côté gauche' : 'Côté droit';
+        }
+
+        function getSideCycleLabelForStep(ex, stepNum) {
+            if (ex.type === 'reps' || normalizeSides(ex.sides, ex.type) !== 2) return '';
+            const cycleNum = Math.ceil(stepNum / 2);
+            const sideText = stepNum % 2 === 1 ? 'Côté gauche' : 'Côté droit';
+            return `${sideText} • Tour ${cycleNum}/${ex.sets}`;
         }
 
         // Estime la durée totale (en secondes) d'une liste d'exercices paramétrés
@@ -651,16 +729,16 @@
             if (!Array.isArray(exList) || exList.length === 0) return 0;
 
             return exList.reduce((total, ex) => {
-                const sets = Math.max(1, parseInt(ex.sets, 10) || 1);
+                const effectiveSets = getEffectiveTotalSets(ex);
                 const rest = Math.max(0, parseInt(ex.rest, 10) || 0);
 
-                const workPerSet = ex.type === 'time'
+                const workPerSet = (ex.type === 'time' || ex.type === 'isometric')
                     ? Math.max(0, parseInt(ex.duration, 10) || 0)
                     : Math.max(0, parseInt(ex.reps, 10) || 0) * SECONDS_PER_REP;
 
-                const totalWork = sets * workPerSet;
-                // Aucune pause n'est déclenchée après la dernière série d'un exercice
-                const totalRest = Math.max(0, sets - 1) * rest;
+                const totalWork = effectiveSets * workPerSet;
+                // Aucune pause n'est déclenchée après la dernière étape d'un exercice
+                const totalRest = Math.max(0, effectiveSets - 1) * rest;
 
                 return total + totalWork + totalRest;
             }, 0);
@@ -748,6 +826,10 @@
                 }
             });
 
+            if (screenId === 'summary') {
+                const quoteEl = document.getElementById('index-summary-quote');
+                if (quoteEl) quoteEl.innerText = getRandomMotivationalQuote();
+            }
             if (screenId === 'home') renderHomeScreen();
             if (screenId === 'programs') {
                 populateRegionSelects();
@@ -969,12 +1051,24 @@
                     <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-3">
                         <div class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Paramètres du programme</div>
 
-                        <div>
-                            <label class="text-slate-400 block text-xs mb-1 font-semibold">Mode (Dynamique / Isométrique)</label>
-                            <select class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-white text-sm focus:outline-none focus:border-emerald-500" onchange="changeSessionExType(${index}, this.value)">
-                                <option value="reps" ${ex.type === 'reps' ? 'selected' : ''}>Répétitions (reps)</option>
-                                <option value="time" ${ex.type === 'time' ? 'selected' : ''}>Temps / Isométrie (s)</option>
-                            </select>
+                        <div class="grid grid-cols-1 ${ex.type !== 'reps' ? 'sm:grid-cols-2' : ''} gap-2">
+                            <div>
+                                <label class="text-slate-400 block text-xs mb-1 font-semibold">Type d'exercice</label>
+                                <select class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-white text-sm focus:outline-none focus:border-emerald-500" onchange="changeSessionExType(${index}, this.value)">
+                                    <option value="reps" ${ex.type === 'reps' ? 'selected' : ''}>Répétitions (reps)</option>
+                                    <option value="time" ${ex.type === 'time' ? 'selected' : ''}>Temps (répété)</option>
+                                    <option value="isometric" ${ex.type === 'isometric' ? 'selected' : ''}>Isométrie</option>
+                                </select>
+                            </div>
+                            ${ex.type !== 'reps' ? `
+                                <div>
+                                    <label class="text-slate-400 block text-xs mb-1 font-semibold">Côtés</label>
+                                    <select class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-300 text-sm focus:outline-none focus:border-emerald-500" onchange="updateSessionExParam(${index}, 'sides', parseInt(this.value, 10) || 1)">
+                                        <option value="1" ${(ex.sides || 1) === 1 ? 'selected' : ''}>1 côté (×${ex.sets || 1})</option>
+                                        <option value="2" ${(ex.sides || 1) === 2 ? 'selected' : ''}>2 côtés (×${(ex.sets || 1) * 2})</option>
+                                    </select>
+                                </div>
+                            ` : ''}
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 text-sm">
@@ -1010,21 +1104,31 @@
         function changeSessionExType(index, newType) {
             const ex = currentSession.exercises[index];
             if (!ex) return;
-            ex.type = newType;
-            if (newType === 'time' && (!ex.duration || ex.duration <= 0)) {
+            ex.type = normalizeExerciseType(newType);
+            if ((ex.type === 'time' || ex.type === 'isometric') && (!ex.duration || ex.duration <= 0)) {
                 ex.duration = 30;
-            } else if (newType === 'reps' && (!ex.reps || ex.reps <= 0)) {
+            } else if (ex.type === 'reps' && (!ex.reps || ex.reps <= 0)) {
                 ex.reps = 12;
             }
+            ex.sides = normalizeSides(ex.sides, ex.type);
             renderPreviewExercisesList();
             lucide.createIcons();
         }
 
         function updateSessionExParam(index, field, value) {
-            if (currentSession.exercises[index]) {
-                currentSession.exercises[index][field] = parseInt(value, 10) || 0;
-                updatePreviewEstimatedDuration();
+            const ex = currentSession.exercises[index];
+            if (!ex) return;
+            const parsed = parseInt(value, 10);
+            if (field === 'sets') {
+                ex.sets = Math.max(1, parsed || 1);
+            } else if (field === 'sides') {
+                ex.sides = normalizeSides(parsed, ex.type);
+            } else {
+                ex.field;
+                ex[field] = Math.max(0, parsed || 0);
             }
+            renderPreviewExercisesList();
+            lucide.createIcons();
         }
 
         function startSession() {
@@ -1062,9 +1166,15 @@
                 instructionsContainer.innerText = rawInstructions;
             }
 
-            document.getElementById('exec-type-badge').innerText = ex.type === 'reps'
-                ? `Répétitions (${ex.reps})`
-                : `Temps (${ex.duration}s)`;
+            const sides = normalizeSides(ex.sides, ex.type);
+            const sidesSuffix = sides === 2 ? ' • 2 côtés' : '';
+            if (ex.type === 'reps') {
+                document.getElementById('exec-type-badge').innerText = `Répétitions (${ex.reps})`;
+            } else if (ex.type === 'isometric') {
+                document.getElementById('exec-type-badge').innerText = `Isométrie (${ex.duration}s)${sidesSuffix}`;
+            } else {
+                document.getElementById('exec-type-badge').innerText = `Temps (${ex.duration}s)${sidesSuffix}`;
+            }
 
             currentSession.state = 'IDLE';
             updateWorkoutCardUI();
@@ -1079,28 +1189,42 @@
             const btnStart = document.getElementById('btn-start-set');
             const btnValidate = document.getElementById('btn-validate-set');
 
+            const totalSteps = getEffectiveTotalSets(ex);
+            const sideInfo = getSideCycleLabelForStep(ex, currentSession.currentSet);
+
             document.getElementById('current-set-num').innerText = currentSession.currentSet;
-            document.getElementById('total-sets-num').innerText = ex.sets;
+            document.getElementById('total-sets-num').innerText = totalSteps;
 
             card.classList.remove('glow-emerald', 'glow-cyan', 'glow-amber', 'animate-pulse-subtle');
 
             if (currentSession.state === 'IDLE') {
-                statusLabel.innerText = "PRÊT POUR LA SÉRIE " + currentSession.currentSet;
+                statusLabel.innerText = sideInfo
+                    ? `PRÊT — SÉRIE ${currentSession.currentSet}/${totalSteps} (${sideInfo})`
+                    : `PRÊT POUR LA SÉRIE ${currentSession.currentSet}/${totalSteps}`;
                 statusLabel.className = "inline-block px-5 py-2 rounded-full bg-emerald-500/10 text-emerald-400 font-extrabold text-base lg:text-lg tracking-widest uppercase";
 
                 if (ex.type === 'reps') {
                     mainDisplay.innerText = `${ex.reps} REPS`;
                     subText.innerText = `Appuyez sur démarrer pour effectuer les ${ex.reps} répétitions`;
+                } else if (ex.type === 'isometric') {
+                    mainDisplay.innerText = formatTime(ex.duration);
+                    subText.innerText = sideInfo
+                        ? `${sideInfo} : maintenez la position (${ex.duration}s)`
+                        : `Maintenez la position pendant ${ex.duration} secondes`;
                 } else {
                     mainDisplay.innerText = formatTime(ex.duration);
-                    subText.innerText = `Appuyez sur démarrer pour lancer le chrono (${ex.duration}s)`;
+                    subText.innerText = sideInfo
+                        ? `${sideInfo} : répétez le mouvement (${ex.duration}s)`
+                        : `Répétez le mouvement pendant ${ex.duration} secondes`;
                 }
 
                 btnStart.classList.remove('hidden');
                 btnValidate.classList.add('hidden');
                 card.classList.add('glow-emerald');
             } else if (currentSession.state === 'WORKING') {
-                statusLabel.innerText = "SÉRIE " + currentSession.currentSet + " EN COURS";
+                statusLabel.innerText = sideInfo
+                    ? `SÉRIE ${currentSession.currentSet}/${totalSteps} • ${sideInfo}`
+                    : `SÉRIE ${currentSession.currentSet}/${totalSteps} EN COURS`;
                 statusLabel.className = "inline-block px-5 py-2 rounded-full bg-cyan-500/10 text-cyan-400 font-extrabold text-base lg:text-lg tracking-widest uppercase";
 
                 if (ex.type === 'reps') {
@@ -1108,9 +1232,18 @@
                     subText.innerText = "Réalisez les répétitions puis validez la série";
                     btnStart.classList.add('hidden');
                     btnValidate.classList.remove('hidden');
+                } else if (ex.type === 'isometric') {
+                    mainDisplay.innerText = formatTime(currentSession.timeLeft);
+                    subText.innerText = sideInfo
+                        ? `${sideInfo} — Maintenez la position...`
+                        : "Maintenez la position...";
+                    btnStart.classList.add('hidden');
+                    btnValidate.classList.add('hidden');
                 } else {
                     mainDisplay.innerText = formatTime(currentSession.timeLeft);
-                    subText.innerText = "Maintien de la position...";
+                    subText.innerText = sideInfo
+                        ? `${sideInfo} — Répétez le mouvement...`
+                        : "Répétez le mouvement...";
                     btnStart.classList.add('hidden');
                     btnValidate.classList.add('hidden');
                 }
@@ -1121,7 +1254,10 @@
 
                 mainDisplay.innerText = formatTime(currentSession.timeLeft);
                 const nextSet = currentSession.currentSet + 1;
-                subText.innerText = `Repos avant la série ${nextSet}`;
+                const nextSide = getSideCycleLabelForStep(ex, nextSet);
+                subText.innerText = nextSide
+                    ? `Repos avant la série ${nextSet}/${totalSteps} (${nextSide})`
+                    : `Repos avant la série ${nextSet}/${totalSteps}`;
 
                 btnStart.classList.add('hidden');
                 btnValidate.classList.add('hidden');
@@ -1135,7 +1271,7 @@
             currentSession.state = 'WORKING';
             playBeep(880, 0.18, 0.25);
 
-            if (ex.type === 'time') {
+            if (ex.type === 'time' || ex.type === 'isometric') {
                 currentSession.timeLeft = ex.duration;
                 updateWorkoutCardUI();
 
@@ -1164,9 +1300,10 @@
 
         function startRestPeriod() {
             const ex = currentSession.exercises[currentSession.currentExIndex];
+            const totalSteps = getEffectiveTotalSets(ex);
 
-            // Pas de pause après la dernière série d'un exercice (ni avant l'exercice suivant ni en fin d'exercice)
-            if (currentSession.currentSet >= ex.sets || ex.rest <= 0) {
+            // Pas de pause après la dernière étape d'un exercice
+            if (currentSession.currentSet >= totalSteps || ex.rest <= 0) {
                 currentSession.currentSet++;
                 checkNextStep();
                 return;
@@ -1195,8 +1332,9 @@
         function checkNextStep() {
             clearInterval(currentSession.timer);
             const ex = currentSession.exercises[currentSession.currentExIndex];
+            const totalSteps = getEffectiveTotalSets(ex);
 
-            if (currentSession.currentSet <= ex.sets) {
+            if (currentSession.currentSet <= totalSteps) {
                 startWorkSet();
             } else {
                 currentSession.currentExIndex++;
@@ -1484,35 +1622,43 @@
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="grid grid-cols-2 ${item.type !== 'reps' ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2 text-xs">
                         <div>
                             <label class="text-slate-400 block mb-1 font-semibold">Type</label>
                             <select class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-white focus:outline-none focus:border-emerald-500" onchange="changeProgramItemType(${idx}, this.value)">
-                                <option value="reps" ${!isTime ? 'selected' : ''}>Répétitions</option>
-                                <option value="time" ${isTime ? 'selected' : ''}>Temps (statique)</option>
+                                <option value="reps" ${item.type === 'reps' ? 'selected' : ''}>Répétitions</option>
+                                <option value="time" ${item.type === 'time' ? 'selected' : ''}>Temps</option>
+                                <option value="isometric" ${item.type === 'isometric' ? 'selected' : ''}>Isométrie</option>
                             </select>
                         </div>
 
                         <div>
                             <label class="text-slate-400 block mb-1 font-semibold">Séries</label>
-                            <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-emerald-400 text-center" value="${item.sets}" onchange="updateProgramItemField(${idx}, 'sets', parseInt(this.value, 10) || 1)">
+                            <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-emerald-400 text-center" value="${item.sets}" onchange="updateProgramItemField(${idx}, 'sets', Math.max(1, parseInt(this.value, 10) || 1))">
                         </div>
 
-                        ${!isTime ? `
+                        ${item.type === 'reps' ? `
                             <div>
                                 <label class="text-slate-400 block mb-1 font-semibold">Répétitions</label>
-                                <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-400 text-center" value="${item.reps}" onchange="updateProgramItemField(${idx}, 'reps', parseInt(this.value, 10) || 1)">
+                                <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-400 text-center" value="${item.reps}" onchange="updateProgramItemField(${idx}, 'reps', Math.max(1, parseInt(this.value, 10) || 1))">
                             </div>
                         ` : `
                             <div>
                                 <label class="text-slate-400 block mb-1 font-semibold">Durée (s)</label>
-                                <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-400 text-center" value="${item.duration}" onchange="updateProgramItemField(${idx}, 'duration', parseInt(this.value, 10) || 1)">
+                                <input type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-400 text-center" value="${item.duration}" onchange="updateProgramItemField(${idx}, 'duration', Math.max(1, parseInt(this.value, 10) || 1))">
+                            </div>
+                            <div>
+                                <label class="text-slate-400 block mb-1 font-semibold">Côtés</label>
+                                <select class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-cyan-300 focus:outline-none focus:border-emerald-500" onchange="updateProgramItemField(${idx}, 'sides', parseInt(this.value, 10) === 2 ? 2 : 1)">
+                                    <option value="1" ${(item.sides || 1) === 1 ? 'selected' : ''}>1 côté</option>
+                                    <option value="2" ${(item.sides || 1) === 2 ? 'selected' : ''}>2 côtés</option>
+                                </select>
                             </div>
                         `}
 
                         <div>
                             <label class="text-slate-400 block mb-1 font-semibold">Repos (s)</label>
-                            <input type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-amber-400 text-center" value="${item.rest}" onchange="updateProgramItemField(${idx}, 'rest', parseInt(this.value, 10) || 0)">
+                            <input type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-bold text-amber-400 text-center" value="${item.rest}" onchange="updateProgramItemField(${idx}, 'rest', Math.max(0, parseInt(this.value, 10) || 0))">
                         </div>
                     </div>
                 `;
@@ -1541,12 +1687,13 @@
         function changeProgramItemType(index, newType) {
             const item = currentModalProgramItems[index];
             if (!item) return;
-            item.type = newType;
-            if (newType === 'time' && (!item.duration || item.duration <= 0)) {
+            item.type = normalizeExerciseType(newType);
+            if ((item.type === 'time' || item.type === 'isometric') && (!item.duration || item.duration <= 0)) {
                 item.duration = 30;
-            } else if (newType === 'reps' && (!item.reps || item.reps <= 0)) {
+            } else if (item.type === 'reps' && (!item.reps || item.reps <= 0)) {
                 item.reps = 12;
             }
+            item.sides = normalizeSides(item.sides, item.type);
             renderProgramExercisesSelector();
         }
 
@@ -1626,13 +1773,22 @@
                 t: currentSession.program?.title || 'Programme personnalisé',
                 g: currentSession.program?.region || 'general',
                 d: currentSession.program?.description || '',
-                ex: (currentSession.exercises || []).map(ex => ({
-                    id: ex.id,
-                    m: ex.type === 'time' ? 't' : 'r',
-                    s: Math.max(1, parseInt(ex.sets, 10) || 1),
-                    v: Math.max(1, parseInt(ex.type === 'time' ? ex.duration : ex.reps, 10) || 12),
-                    r: Math.max(0, parseInt(ex.rest, 10) || 0)
-                }))
+                ex: (currentSession.exercises || []).map(ex => {
+                    const type = normalizeExerciseType(ex.type);
+                    const modeCode = type === 'isometric' ? 'i' : (type === 'time' ? 't' : 'r');
+                    const sides = normalizeSides(ex.sides, type);
+                    const entry = {
+                        id: ex.id,
+                        m: modeCode,
+                        s: Math.max(1, parseInt(ex.sets, 10) || 1),
+                        v: Math.max(1, parseInt(type === 'reps' ? ex.reps : ex.duration, 10) || 12),
+                        r: Math.max(0, parseInt(ex.rest, 10) || 0)
+                    };
+                    if (type !== 'reps' && sides === 2) {
+                        entry.d = 2;
+                    }
+                    return entry;
+                })
             };
 
             const jsonStr = JSON.stringify(compactPayload);
