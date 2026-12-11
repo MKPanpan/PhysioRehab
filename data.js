@@ -6175,9 +6175,9 @@ const DEFAULT_PROGRAMS = [
         "exercises": [
             {
                 "exerciseId": "ex_3212",
-                "type": "time",
+                "type": "reps",
                 "sets": 1,
-                "reps": 12,
+                "reps": 10,
                 "duration": 10,
                 "rest": 0
             },
