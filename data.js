@@ -1,4 +1,4 @@
-// data.js - Mis à jour le 04/12/2026
+// data.js - Mis à jour le 11/12/2026
 
 const ANATOMICAL_REGIONS = [
     {
@@ -194,7 +194,7 @@ const DEFAULT_EXERCISES = [
         "region": "dos",
         "category": "mobilisation_etirement",
         "media": "images/dos_mob_incl_debout.gif",
-        "instructions": "- instructions"
+        "instructions": "- Gardez les pieds écartés\n- Étirez le bras vers le haut et le côté\n- Alternez de chaque côté\n- Vous devez sentir l'étirement au niveau des flancs"
     },
     {
         "id": "ex_2141",
@@ -202,7 +202,7 @@ const DEFAULT_EXERCISES = [
         "region": "dos",
         "category": "mobilisation_etirement",
         "media": "images/dos_mob_rot_debout.gif",
-        "instructions": "- instructions"
+        "instructions": "- Gardez les pieds écartés\n- Tournez le tronc sans tourner le bassin\n- Alternez de chaque côté\n- Vous devez sentir l'étirement au milieu du dos"
     },
     {
         "id": "ex_2142",
@@ -404,7 +404,7 @@ const DEFAULT_EXERCISES = [
         "media": "images/dos_renfo_pec_dorsal_barre_developpe.gif",
         "instructions": "- instructions"
     },
-	{
+    {
         "id": "ex_3111",
         "title": "Flexion et extension lombaire assis",
         "region": "lombaire",
@@ -474,7 +474,7 @@ const DEFAULT_EXERCISES = [
         "region": "lombaire",
         "category": "mobilisation_etirement",
         "media": "images/lombaire_stretch_flex_debout_doigt_sol.gif",
-        "instructions": "- instructions"
+        "instructions": "- Gardez les jambes tendues\n- Descendez doucement le plus bas possible sans douleur\n- Remontez et étirez les bras et le dos vers le haut\n- Vous devez sentir l'étirement dans le dos et derrière les cuisses"
     },
     {
         "id": "ex_3221",
@@ -858,7 +858,7 @@ const DEFAULT_EXERCISES = [
         "region": "hanche",
         "category": "mobilisation_etirement",
         "media": "images/hanche_stretch_psoas_debout.gif",
-        "instructions": "- instructions"
+        "instructions": "- Gardez le dos bien droit\n- Avancez le bassin pour étirer la hanche vers l'arrière\n- Vous devez sentir l'étirement au niveau du pli de l'aine\n- Tenez la position le temps indiqué pour chaque côté"
     },
     {
         "id": "ex_6221",
@@ -874,7 +874,7 @@ const DEFAULT_EXERCISES = [
         "region": "hanche",
         "category": "mobilisation_etirement",
         "media": "images/hanche_stretch_piriforme_dorsal.gif",
-        "instructions": "- instructions"
+        "instructions": "- Gardez les épaules au sol\n- Amenez le genou vers le côté opposé\n- Vous devez sentir l'étirement dans la fesse\n- Tenez la position le temps indiqué pour chaque côté"
     },
     {
         "id": "ex_6241",
@@ -994,7 +994,7 @@ const DEFAULT_EXERCISES = [
         "region": "jambe",
         "category": "mobilisation_etirement",
         "media": "images/jambe_stretch_ischio_dorsal.gif",
-        "instructions": "- instructions"
+        "instructions": "- Tendez la jambe et amenez la pointe de pied vers vous\n- Vous pouvez vous aider d'une serviette placée sous la plante du pied\n- Vous devez sentir l'étirement derrière la cuisse\n- Tenez la position le temps indiqué pour chaque côté"
     },
     {
         "id": "ex_7231",
@@ -6159,6 +6159,62 @@ const DEFAULT_PROGRAMS = [
             },
             {
                 "exerciseId": "ex_5221",
+                "type": "time",
+                "sets": 2,
+                "reps": 12,
+                "duration": 30,
+                "rest": 15
+            }
+        ]
+    },
+    {
+        "id": "prog_7000",
+        "title": "Mobilité lombo-pelvienne",
+        "region": "lombaire",
+        "description": "Entretien de la souplesse lombaire et pelvienne hors lombalgie\nPrévention des récidives",
+        "exercises": [
+            {
+                "exerciseId": "ex_3212",
+                "type": "time",
+                "sets": 1,
+                "reps": 12,
+                "duration": 10,
+                "rest": 0
+            },
+            {
+                "exerciseId": "ex_2131",
+                "type": "reps",
+                "sets": 1,
+                "reps": 10,
+                "duration": 30,
+                "rest": 0
+            },
+            {
+                "exerciseId": "ex_2141",
+                "type": "reps",
+                "sets": 1,
+                "reps": 10,
+                "duration": 30,
+                "rest": 0
+            },
+            {
+                "exerciseId": "ex_6211",
+                "type": "time",
+                "sets": 2,
+                "reps": 12,
+                "duration": 30,
+                "rest": 15
+            },
+            {
+                "exerciseId": "ex_6231",
+                "type": "time",
+                "sets": 2,
+                "reps": 12,
+                "duration": 30,
+                "rest": 15
+            },
+            {
+                "exerciseId": "ex_7221",
                 "type": "time",
                 "sets": 2,
                 "reps": 12,
